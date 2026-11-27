@@ -14,3 +14,13 @@ El estudiante autorizó construir ambas fases con IA e indicó que el docente lo
 - Un PendingIntent debe ser inmutable; no se usa mutable sin necesidad.
 - Se corrigió la apertura de notificaciones con singleTop para evitar otra Activity al volver.
 - No se cambia el temporizador a un servicio: la guía exige una corrutina y no promete sobrevivir a muerte del proceso.
+
+## Resultado de las mejoras
+
+- Canal Urgentes: se eligió solo para los recordatorios. Prueba unitaria y verificación del canal/importance en el emulador.
+- Texto expandido: BigTextStyle permite leer el mensaje completo de la entrega en el panel del sistema. Verificado en captura real.
+- Cargador: receptor con callback corto, interruptor propio y estado en ViewModel. Prueba de conexión, desconexión y desactivación de la escucha.
+- Interfaz: tema oscuro azul con acento menta, pasos numerados, tarjetas con borde, botones accesibles y progreso del temporizador. La barra del sistema usa iconos claros.
+- Revisión final: siete pruebas unitarias pasan; compilación y lint correctos. Se retiraron dependencias de pruebas instrumentadas no utilizadas que causaban un conflicto de versiones. La comprobación visual y funcional se realizó manualmente en un emulador, no mediante una suite instrumentada.
+
+No se atribuyen estas mejoras a Gemini. Las decisiones de implementación son respuestas a la solicitud general del estudiante; los desgloses no son mensajes adicionales inventados del usuario.
