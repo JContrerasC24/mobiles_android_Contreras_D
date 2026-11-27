@@ -1,0 +1,16 @@
+package com.tecsup.avisoscampus.viewmodel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.tecsup.avisoscampus.data.AvisosRepository
+import com.tecsup.avisoscampus.model.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
+    val avisos = repo.avisos
+    private val _eventos = MutableSharedFlow<Aviso>()
+    val eventos = _eventos.asSharedFlow()
+    private val _permiso = MutableStateFlow<PermisoUi>(PermisoUi.SinPedir)
+    val permiso = _permiso.asStateFlow()
+    private val _mensaje = MutableStateFlow<String?>(null)
+    val mensaje = _mensaje.asStateFlow()
+}

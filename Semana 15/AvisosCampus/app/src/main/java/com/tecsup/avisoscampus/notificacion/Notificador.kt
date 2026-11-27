@@ -1,0 +1,20 @@
+package com.tecsup.avisoscampus.notificacion
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.tecsup.avisoscampus.MainActivity
+import com.tecsup.avisoscampus.R
+import com.tecsup.avisoscampus.model.Aviso
+object Notificador {
+    const val CANAL = "avisos"
+    fun crearCanal(context: Context) { /* Paso 1 */ }
+    fun tienePermiso(context: Context): Boolean = false // Paso 2
+    fun mostrar(context: Context, aviso: Aviso): Boolean = false // Paso 3
+}

@@ -1,0 +1,79 @@
+package com.tecsup.avisoscampus.ui
+import android.Manifest
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.tecsup.avisoscampus.model.*
+import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
+import com.tecsup.avisoscampus.notificacion.Notificador
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable fun PantallaAvisos(vm: AvisosViewModel) {
+    val contexto = LocalContext.current
+    val permiso by vm.permiso.collectAsState()
+    val avisos by vm.avisos.collectAsState()
+    LaunchedEffect(vm) {
+        // Se mantiene la colección mientras la Activity está en composición, incluso minimizada.
+        vm.eventos.collect { aviso ->
+            val mostrado = Notificador.mostrar(contexto, aviso)
+        }
+    }
+    Scaffold(topBar = { TopAppBar(title = { Text("AvisosCampus") }, colors = TopAppBarDefaults.topAppBarColors(
+        containerColor = MaterialTheme.colorScheme.primary, titleContentColor = Color.White)) }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
+            .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Tarjeta("Permiso de notificaciones") {
+                val etiqueta = when (permiso) {
+                    PermisoUi.SinPedir -> "Sin pedir"
+                    PermisoUi.Concedido -> "Permitido"
+                    PermisoUi.Denegado -> "Denegado"
+                }
+                val color = when (permiso) {
+                    PermisoUi.SinPedir -> Color(0xFF60666E)
+                    PermisoUi.Concedido -> Color(0xFF1D713C)
+                    PermisoUi.Denegado -> Color(0xFFB3261E)
+                }
+                Surface(color = color.copy(alpha = .12f), shape = MaterialTheme.shapes.small) {
+                    Text(etiqueta, Modifier.padding(8.dp), color = color)
+                }
+                Button(onClick = {}, enabled = false) { Text("Permitir notificaciones") }
+            }
+            Tarjeta("Avisos") {
+                Button(onClick = {}, enabled = false) { Text("Mostrar aviso") }
+            }
+            Tarjeta("Recordatorio") {
+                Button(onClick = {}, enabled = false) { Text("Recordar en 10 s") }
+                OutlinedButton(onClick = {}, enabled = false) { Text("Cancelar") }
+            }
+            Tarjeta("Receptor de anuncios") {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Escuchar el modo avión", Modifier.weight(1f))
+                    Switch(checked = false, onCheckedChange = {}, enabled = false)
+                }
+            }
+            Tarjeta("Historial") { Text("Sin avisos todavía") }
+        }
+    }
+}
+@Composable fun Tarjeta(titulo: String, content: @Composable ColumnScope.() -> Unit) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(titulo, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            content()
+        }
+    }
+}
