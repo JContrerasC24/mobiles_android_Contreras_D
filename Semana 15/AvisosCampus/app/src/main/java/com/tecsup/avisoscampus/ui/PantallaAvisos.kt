@@ -31,6 +31,7 @@ import com.tecsup.avisoscampus.receiver.ModoAvionReceiver
         // Se mantiene la colección mientras la Activity está en composición, incluso minimizada.
         vm.eventos.collect { aviso ->
             val mostrado = Notificador.mostrar(contexto, aviso)
+            if (!mostrado) vm.noSePudoMostrar()
         }
     }
     val lanzador = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -49,6 +50,7 @@ import com.tecsup.avisoscampus.receiver.ModoAvionReceiver
             onDispose { contexto.unregisterReceiver(receptor) }
         } else { onDispose { } }
     }
+    val mensaje by vm.mensaje.collectAsState()
     Scaffold(topBar = { TopAppBar(title = { Text("AvisosCampus") }, colors = TopAppBarDefaults.topAppBarColors(
         containerColor = MaterialTheme.colorScheme.primary, titleContentColor = Color.White)) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
@@ -71,6 +73,15 @@ import com.tecsup.avisoscampus.receiver.ModoAvionReceiver
                     if (Build.VERSION.SDK_INT >= 33) lanzador.launch(Manifest.permission.POST_NOTIFICATIONS)
                     else vm.permisoRespondido(true)
                 }) { Text("Permitir notificaciones") }
+                mensaje?.let {
+                    Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
+                        Text(it, Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
+                    }
+                    OutlinedButton(onClick = {
+                        contexto.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, contexto.packageName))
+                    }) { Text("Abrir ajustes") }
+                }
             }
             Tarjeta("Avisos") {
                 Button(onClick = vm::avisarAhora) { Text("Mostrar aviso") }
