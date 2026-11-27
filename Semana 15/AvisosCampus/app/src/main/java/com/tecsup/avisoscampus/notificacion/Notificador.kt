@@ -14,7 +14,12 @@ import com.tecsup.avisoscampus.R
 import com.tecsup.avisoscampus.model.Aviso
 object Notificador {
     const val CANAL = "avisos"
-    fun crearCanal(context: Context) { /* Paso 1 */ }
+    fun crearCanal(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(CANAL, "Avisos", NotificationManager.IMPORTANCE_DEFAULT))
+        }
+    }
     fun tienePermiso(context: Context): Boolean = false // Paso 2
     fun mostrar(context: Context, aviso: Aviso): Boolean = false // Paso 3
 }
