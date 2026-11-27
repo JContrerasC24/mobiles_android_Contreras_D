@@ -62,7 +62,7 @@ import com.tecsup.avisoscampus.notificacion.Notificador
                 }) { Text("Permitir notificaciones") }
             }
             Tarjeta("Avisos") {
-                Button(onClick = {}, enabled = false) { Text("Mostrar aviso") }
+                Button(onClick = vm::avisarAhora) { Text("Mostrar aviso") }
             }
             Tarjeta("Recordatorio") {
                 Button(onClick = {}, enabled = false) { Text("Recordar en 10 s") }

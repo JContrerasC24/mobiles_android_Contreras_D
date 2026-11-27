@@ -16,4 +16,11 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
     fun permisoRespondido(concedido: Boolean) {
         _permiso.value = if (concedido) PermisoUi.Concedido else PermisoUi.Denegado
     }
+    private suspend fun registrarYEmitir(titulo: String, texto: String, origen: Origen) {
+        val aviso = repo.registrar(titulo, texto, origen)
+        _eventos.emit(aviso)
+    }
+    fun avisarAhora() { viewModelScope.launch {
+        registrarYEmitir("Tarea lista", "Tu entrega fue registrada", Origen.BOTON)
+    } }
 }

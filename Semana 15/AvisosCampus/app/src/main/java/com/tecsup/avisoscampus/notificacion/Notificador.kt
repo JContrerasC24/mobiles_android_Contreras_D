@@ -22,5 +22,18 @@ object Notificador {
     }
     fun tienePermiso(context: Context): Boolean = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-    fun mostrar(context: Context, aviso: Aviso): Boolean = false // Paso 3
+    @android.annotation.SuppressLint("MissingPermission")
+    fun mostrar(context: Context, aviso: Aviso): Boolean {
+        if (!tienePermiso(context) || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+        if (Build.VERSION.SDK_INT >= 26 && context.getSystemService(NotificationManager::class.java)
+                .getNotificationChannel(CANAL)?.importance == NotificationManager.IMPORTANCE_NONE) return false
+        val builder = NotificationCompat.Builder(context, CANAL)
+            .setSmallIcon(R.drawable.ic_notificacion)
+            .setContentTitle(aviso.titulo).setContentText(aviso.texto)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT).setAutoCancel(true)
+        return try {
+            NotificationManagerCompat.from(context).notify(aviso.id, builder.build())
+            true
+        } catch (_: SecurityException) { false }
+    }
 }
