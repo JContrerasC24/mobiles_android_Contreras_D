@@ -86,7 +86,7 @@ import com.tecsup.avisoscampus.receiver.ModoAvionReceiver
                     Switch(checked = escuchando, onCheckedChange = vm::cambiarEscucha)
                 }
             }
-            Tarjeta("Historial") { Text("Sin avisos todavía") }
+            HistorialAvisos(avisos)
         }
     }
 }
