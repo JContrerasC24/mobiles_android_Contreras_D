@@ -27,10 +27,13 @@ object Notificador {
         if (!tienePermiso(context) || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
         if (Build.VERSION.SDK_INT >= 26 && context.getSystemService(NotificationManager::class.java)
                 .getNotificationChannel(CANAL)?.importance == NotificationManager.IMPORTANCE_NONE) return false
+        val intent = Intent(context, MainActivity::class.java)
+        val pendiente = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
         val builder = NotificationCompat.Builder(context, CANAL)
             .setSmallIcon(R.drawable.ic_notificacion)
             .setContentTitle(aviso.titulo).setContentText(aviso.texto)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT).setAutoCancel(true)
+        builder.setContentIntent(pendiente)
         return try {
             NotificationManagerCompat.from(context).notify(aviso.id, builder.build())
             true
