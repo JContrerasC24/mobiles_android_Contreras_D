@@ -23,4 +23,21 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
     fun avisarAhora() { viewModelScope.launch {
         registrarYEmitir("Tarea lista", "Tu entrega fue registrada", Origen.BOTON)
     } }
+    private var trabajo: Job? = null
+    private val _faltan = MutableStateFlow<Int?>(null)
+    val faltan = _faltan.asStateFlow()
+    fun recordarEn(segundos: Int = 10) {
+        require(segundos > 0)
+        if (trabajo?.isActive == true) return
+        trabajo = viewModelScope.launch {
+            try {
+                for (segundo in segundos downTo 1) {
+                    _faltan.value = segundo
+                    delay(1000)
+                }
+                registrarYEmitir("Recordatorio", "Revisa tu laboratorio pendiente", Origen.RECORDATORIO)
+            } finally { _faltan.value = null }
+        }
+    }
+    fun cancelarRecordatorio() { trabajo?.cancel() }
 }

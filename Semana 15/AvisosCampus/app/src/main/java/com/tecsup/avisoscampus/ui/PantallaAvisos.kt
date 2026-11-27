@@ -38,6 +38,7 @@ import com.tecsup.avisoscampus.notificacion.Notificador
     LaunchedEffect(Unit) {
         if (Notificador.tienePermiso(contexto)) vm.permisoRespondido(true)
     }
+    val faltan by vm.faltan.collectAsState()
     Scaffold(topBar = { TopAppBar(title = { Text("AvisosCampus") }, colors = TopAppBarDefaults.topAppBarColors(
         containerColor = MaterialTheme.colorScheme.primary, titleContentColor = Color.White)) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
@@ -65,8 +66,9 @@ import com.tecsup.avisoscampus.notificacion.Notificador
                 Button(onClick = vm::avisarAhora) { Text("Mostrar aviso") }
             }
             Tarjeta("Recordatorio") {
-                Button(onClick = {}, enabled = false) { Text("Recordar en 10 s") }
-                OutlinedButton(onClick = {}, enabled = false) { Text("Cancelar") }
+                Button(onClick = { vm.recordarEn() }, enabled = faltan == null) { Text("Recordar en 10 s") }
+                OutlinedButton(onClick = vm::cancelarRecordatorio, enabled = faltan != null) { Text("Cancelar") }
+                faltan?.let { Text("Faltan $it s", style = MaterialTheme.typography.titleMedium) }
             }
             Tarjeta("Receptor de anuncios") {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

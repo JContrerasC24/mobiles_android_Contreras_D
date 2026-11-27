@@ -1,0 +1,39 @@
+package com.tecsup.avisoscampus
+import com.tecsup.avisoscampus.data.*
+import com.tecsup.avisoscampus.viewmodel.*
+import com.tecsup.avisoscampus.model.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.test.*
+import org.junit.*
+import org.junit.Assert.*
+@OptIn(ExperimentalCoroutinesApi::class)
+class AvisosViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+    @Before fun preparar() { Dispatchers.setMain(dispatcher) }
+    @After fun limpiar() { Dispatchers.resetMain() }
+    @Test fun recordatorioNoSeDuplicaYLlegaAlFinal() = runTest(dispatcher) {
+        val vm = AvisosViewModel(AvisosRepositoryMemoria())
+        vm.recordarEn(10); vm.recordarEn(10); runCurrent()
+        assertEquals(10, vm.faltan.value)
+        advanceTimeBy(9000); runCurrent()
+        assertEquals(1, vm.faltan.value)
+        assertTrue(vm.avisos.value.isEmpty())
+        advanceTimeBy(1000); runCurrent()
+        assertNull(vm.faltan.value)
+        assertEquals(1, vm.avisos.value.size)
+        assertEquals(Origen.RECORDATORIO, vm.avisos.value.single().origen)
+    }
+    @Test fun cancelarNoGeneraAvisoYPermiteReiniciar() = runTest(dispatcher) {
+        val vm = AvisosViewModel(AvisosRepositoryMemoria())
+        vm.recordarEn(); runCurrent(); advanceTimeBy(4000)
+        vm.cancelarRecordatorio(); runCurrent(); advanceTimeBy(10000)
+        assertNull(vm.faltan.value); assertTrue(vm.avisos.value.isEmpty())
+        vm.recordarEn(1); advanceUntilIdle()
+        assertEquals(1, vm.avisos.value.size)
+    }
+    @Test fun avisosTienenIdDistintoYOrdenReciente() = runTest(dispatcher) {
+        val vm = AvisosViewModel(AvisosRepositoryMemoria())
+        vm.avisarAhora(); vm.avisarAhora(); runCurrent()
+        assertEquals(listOf(2, 1), vm.avisos.value.map { it.id })
+    }
+}
