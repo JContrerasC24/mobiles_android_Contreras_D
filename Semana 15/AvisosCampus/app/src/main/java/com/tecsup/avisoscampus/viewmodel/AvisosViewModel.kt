@@ -22,7 +22,7 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
         _eventos.emit(aviso.copy(urgente = origen == Origen.RECORDATORIO))
     }
     fun avisarAhora() { viewModelScope.launch {
-        registrarYEmitir("Tarea lista", "Tu entrega fue registrada", Origen.BOTON)
+        registrarYEmitir("Tarea lista", "Tu entrega fue registrada. Revisa los archivos enviados y confirma que incluyan las evidencias del laboratorio. Puedes volver a AvisosCampus tocando esta notificación.", Origen.BOTON)
     } }
     private var trabajo: Job? = null
     private val _faltan = MutableStateFlow<Int?>(null)
