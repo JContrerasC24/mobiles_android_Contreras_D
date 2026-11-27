@@ -20,6 +20,7 @@ object Notificador {
                 NotificationChannel(CANAL, "Avisos", NotificationManager.IMPORTANCE_DEFAULT))
         }
     }
-    fun tienePermiso(context: Context): Boolean = false // Paso 2
+    fun tienePermiso(context: Context): Boolean = Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     fun mostrar(context: Context, aviso: Aviso): Boolean = false // Paso 3
 }

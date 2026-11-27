@@ -32,6 +32,12 @@ import com.tecsup.avisoscampus.notificacion.Notificador
             val mostrado = Notificador.mostrar(contexto, aviso)
         }
     }
+    val lanzador = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        vm.permisoRespondido(it)
+    }
+    LaunchedEffect(Unit) {
+        if (Notificador.tienePermiso(contexto)) vm.permisoRespondido(true)
+    }
     Scaffold(topBar = { TopAppBar(title = { Text("AvisosCampus") }, colors = TopAppBarDefaults.topAppBarColors(
         containerColor = MaterialTheme.colorScheme.primary, titleContentColor = Color.White)) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
@@ -50,7 +56,10 @@ import com.tecsup.avisoscampus.notificacion.Notificador
                 Surface(color = color.copy(alpha = .12f), shape = MaterialTheme.shapes.small) {
                     Text(etiqueta, Modifier.padding(8.dp), color = color)
                 }
-                Button(onClick = {}, enabled = false) { Text("Permitir notificaciones") }
+                Button(onClick = {
+                    if (Build.VERSION.SDK_INT >= 33) lanzador.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    else vm.permisoRespondido(true)
+                }) { Text("Permitir notificaciones") }
             }
             Tarjeta("Avisos") {
                 Button(onClick = {}, enabled = false) { Text("Mostrar aviso") }
