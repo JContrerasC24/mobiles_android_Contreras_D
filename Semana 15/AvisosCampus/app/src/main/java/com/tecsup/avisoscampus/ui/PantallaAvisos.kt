@@ -21,6 +21,7 @@ import com.tecsup.avisoscampus.model.*
 import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
 import com.tecsup.avisoscampus.notificacion.Notificador
 import com.tecsup.avisoscampus.receiver.ModoAvionReceiver
+import com.tecsup.avisoscampus.receiver.CargadorReceiver
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun PantallaAvisos(vm: AvisosViewModel) {
@@ -47,6 +48,18 @@ import com.tecsup.avisoscampus.receiver.ModoAvionReceiver
             val receptor = ModoAvionReceiver(vm::alCambiarModoAvion)
             ContextCompat.registerReceiver(contexto, receptor,
                 IntentFilter(Intent.ACTION_AIRPLANE_MODE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
+            onDispose { contexto.unregisterReceiver(receptor) }
+        } else { onDispose { } }
+    }
+    val cargador by vm.escuchandoCargador.collectAsState()
+    DisposableEffect(cargador) {
+        if (cargador) {
+            val receptor = CargadorReceiver(vm::alCambiarCargador)
+            val filtro = IntentFilter().apply {
+                addAction(Intent.ACTION_POWER_CONNECTED)
+                addAction(Intent.ACTION_POWER_DISCONNECTED)
+            }
+            ContextCompat.registerReceiver(contexto, receptor, filtro, ContextCompat.RECEIVER_NOT_EXPORTED)
             onDispose { contexto.unregisterReceiver(receptor) }
         } else { onDispose { } }
     }
@@ -95,6 +108,12 @@ import com.tecsup.avisoscampus.receiver.ModoAvionReceiver
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("Escuchar el modo avión", Modifier.weight(1f))
                     Switch(checked = escuchando, onCheckedChange = vm::cambiarEscucha)
+                }
+            }
+            Tarjeta("Conexión de energía") {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Escuchar el cargador", Modifier.weight(1f))
+                    Switch(checked = cargador, onCheckedChange = vm::cambiarEscuchaCargador)
                 }
             }
             HistorialAvisos(avisos)

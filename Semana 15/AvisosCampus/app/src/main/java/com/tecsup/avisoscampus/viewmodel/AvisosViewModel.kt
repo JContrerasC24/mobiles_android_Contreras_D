@@ -50,6 +50,15 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
             registrarYEmitir("Modo aviÃ³n", if (activo) "Activado" else "Desactivado", Origen.MODO_AVION)
         }
     }
+    private val _escuchandoCargador = MutableStateFlow(false)
+    val escuchandoCargador = _escuchandoCargador.asStateFlow()
+    fun cambiarEscuchaCargador(valor: Boolean) { _escuchandoCargador.value = valor }
+    fun alCambiarCargador(conectado: Boolean) {
+        if (!_escuchandoCargador.value) return
+        viewModelScope.launch {
+            registrarYEmitir("Cargador", if (conectado) "Conectado" else "Desconectado", Origen.CARGADOR)
+        }
+    }
     fun noSePudoMostrar() {
         _mensaje.value = "Sin permiso: el aviso se guardÃ³ en el historial, pero no se mostrÃ³"
     }
