@@ -4,6 +4,7 @@ import com.tecsup.avisoscampus.viewmodel.*
 import com.tecsup.avisoscampus.model.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
+import kotlinx.coroutines.flow.collect
 import org.junit.*
 import org.junit.Assert.*
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -53,5 +54,13 @@ class AvisosViewModelTest {
         vm.permisoRespondido(true)
         assertNull(vm.mensaje.value)
         assertEquals(1, vm.avisos.value.size)
+    }
+    @Test fun soloElRecordatorioSeEmiteComoUrgente() = runTest(dispatcher) {
+        val vm = AvisosViewModel(AvisosRepositoryMemoria())
+        val recibidos = mutableListOf<Aviso>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.eventos.collect { recibidos.add(it) } }
+        vm.avisarAhora(); runCurrent()
+        vm.recordarEn(1); advanceTimeBy(1000); runCurrent()
+        assertEquals(listOf(false, true), recibidos.map { it.urgente })
     }
 }

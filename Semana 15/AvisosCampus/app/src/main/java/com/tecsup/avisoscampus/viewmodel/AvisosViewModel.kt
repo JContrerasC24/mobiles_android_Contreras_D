@@ -19,7 +19,7 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
     }
     private suspend fun registrarYEmitir(titulo: String, texto: String, origen: Origen) {
         val aviso = repo.registrar(titulo, texto, origen)
-        _eventos.emit(aviso)
+        _eventos.emit(aviso.copy(urgente = origen == Origen.RECORDATORIO))
     }
     fun avisarAhora() { viewModelScope.launch {
         registrarYEmitir("Tarea lista", "Tu entrega fue registrada", Origen.BOTON)
@@ -47,10 +47,10 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
     fun alCambiarModoAvion(activo: Boolean) {
         if (!_escuchandoAvion.value) return
         viewModelScope.launch {
-            registrarYEmitir("Modo avión", if (activo) "Activado" else "Desactivado", Origen.MODO_AVION)
+            registrarYEmitir("Modo aviÃ³n", if (activo) "Activado" else "Desactivado", Origen.MODO_AVION)
         }
     }
     fun noSePudoMostrar() {
-        _mensaje.value = "Sin permiso: el aviso se guardó en el historial, pero no se mostró"
+        _mensaje.value = "Sin permiso: el aviso se guardÃ³ en el historial, pero no se mostrÃ³"
     }
 }
