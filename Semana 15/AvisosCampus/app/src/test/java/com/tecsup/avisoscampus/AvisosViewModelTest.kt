@@ -36,4 +36,22 @@ class AvisosViewModelTest {
         vm.avisarAhora(); vm.avisarAhora(); runCurrent()
         assertEquals(listOf(2, 1), vm.avisos.value.map { it.id })
     }
+    @Test fun modoAvionSoloRegistraMientrasEscucha() = runTest(dispatcher) {
+        val vm = AvisosViewModel(AvisosRepositoryMemoria())
+        vm.alCambiarModoAvion(true); runCurrent()
+        assertTrue(vm.avisos.value.isEmpty())
+        vm.cambiarEscucha(true); vm.alCambiarModoAvion(true); runCurrent()
+        assertEquals("Activado", vm.avisos.value.single().texto)
+        vm.cambiarEscucha(false); vm.alCambiarModoAvion(false); runCurrent()
+        assertEquals(1, vm.avisos.value.size)
+    }
+    @Test fun errorDePermisoNoBorraHistorialYSeLimpiaAlConceder() = runTest(dispatcher) {
+        val vm = AvisosViewModel(AvisosRepositoryMemoria())
+        vm.permisoRespondido(false); vm.avisarAhora(); runCurrent(); vm.noSePudoMostrar()
+        assertEquals(1, vm.avisos.value.size)
+        assertNotNull(vm.mensaje.value)
+        vm.permisoRespondido(true)
+        assertNull(vm.mensaje.value)
+        assertEquals(1, vm.avisos.value.size)
+    }
 }
