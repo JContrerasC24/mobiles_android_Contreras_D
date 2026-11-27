@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat
 import com.tecsup.avisoscampus.model.*
 import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
 import com.tecsup.avisoscampus.notificacion.Notificador
+import com.tecsup.avisoscampus.receiver.ModoAvionReceiver
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun PantallaAvisos(vm: AvisosViewModel) {
@@ -39,6 +40,15 @@ import com.tecsup.avisoscampus.notificacion.Notificador
         if (Notificador.tienePermiso(contexto)) vm.permisoRespondido(true)
     }
     val faltan by vm.faltan.collectAsState()
+    val escuchando by vm.escuchandoAvion.collectAsState()
+    DisposableEffect(escuchando) {
+        if (escuchando) {
+            val receptor = ModoAvionReceiver(vm::alCambiarModoAvion)
+            ContextCompat.registerReceiver(contexto, receptor,
+                IntentFilter(Intent.ACTION_AIRPLANE_MODE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
+            onDispose { contexto.unregisterReceiver(receptor) }
+        } else { onDispose { } }
+    }
     Scaffold(topBar = { TopAppBar(title = { Text("AvisosCampus") }, colors = TopAppBarDefaults.topAppBarColors(
         containerColor = MaterialTheme.colorScheme.primary, titleContentColor = Color.White)) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
@@ -73,7 +83,7 @@ import com.tecsup.avisoscampus.notificacion.Notificador
             Tarjeta("Receptor de anuncios") {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("Escuchar el modo avión", Modifier.weight(1f))
-                    Switch(checked = false, onCheckedChange = {}, enabled = false)
+                    Switch(checked = escuchando, onCheckedChange = vm::cambiarEscucha)
                 }
             }
             Tarjeta("Historial") { Text("Sin avisos todavía") }
