@@ -1,5 +1,6 @@
 package com.tecsup.inventarioherramientas.ui.favoritos
 
+import com.tecsup.inventarioherramientas.ui.BotonVolver
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +12,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -37,14 +37,9 @@ fun FavoritosScreen(
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedButton(onClick = onVolver) {
-                    Text("Volver al inventario")
-                }
+                BotonVolver("Volver al inventario", onVolver)
 
-                Text(
-                    text = "Herramientas favoritas",
-                    style = MaterialTheme.typography.headlineMedium
-                )
+                com.tecsup.inventarioherramientas.ui.Cabecera("Favoritos", "Mi colección")
 
                 if (mensaje != null) {
                     Text(
@@ -84,46 +79,9 @@ fun FavoritosScreen(
                         items = estado.datos,
                         key = { it.id }
                     ) { herramienta ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement =
-                                    Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = herramienta.nombre,
-                                    style =
-                                        MaterialTheme.typography.titleLarge
-                                )
-
-                                Text("Código: ${herramienta.codigo}")
-                                Text("Ubicación: ${herramienta.ubicacion}")
-                                Text(
-                                    "Disponibilidad: " +
-                                            herramienta.disponibilidad
-                                )
-
-                                Button(
-                                    onClick = {
-                                        onVerDetalle(herramienta.id)
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text("Ver detalle")
-                                }
-
-                                OutlinedButton(
-                                    onClick = {
-                                        onQuitarFavorito(herramienta.id)
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text("Quitar de favoritos")
-                                }
-                            }
-                        }
+                        com.tecsup.inventarioherramientas.ui.HerramientaCard(
+                            herramienta, { onQuitarFavorito(herramienta.id) }, { onVerDetalle(herramienta.id) }, compacta = true
+                        )
                     }
                 }
             }

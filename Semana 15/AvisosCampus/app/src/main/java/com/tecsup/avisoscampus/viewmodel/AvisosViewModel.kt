@@ -19,10 +19,10 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
     }
     private suspend fun registrarYEmitir(titulo: String, texto: String, origen: Origen) {
         val aviso = repo.registrar(titulo, texto, origen)
-        _eventos.emit(aviso)
+        _eventos.emit(aviso.copy(urgente = origen == Origen.RECORDATORIO))
     }
     fun avisarAhora() { viewModelScope.launch {
-        registrarYEmitir("Tarea lista", "Tu entrega fue registrada", Origen.BOTON)
+        registrarYEmitir("Tarea lista", "Tu entrega fue registrada. Revisa los archivos enviados y confirma que incluyan las evidencias del laboratorio. Puedes volver a AvisosCampus tocando esta notificación.", Origen.BOTON)
     } }
     private var trabajo: Job? = null
     private val _faltan = MutableStateFlow<Int?>(null)
@@ -47,10 +47,19 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
     fun alCambiarModoAvion(activo: Boolean) {
         if (!_escuchandoAvion.value) return
         viewModelScope.launch {
-            registrarYEmitir("Modo avión", if (activo) "Activado" else "Desactivado", Origen.MODO_AVION)
+            registrarYEmitir("Modo aviÃ³n", if (activo) "Activado" else "Desactivado", Origen.MODO_AVION)
+        }
+    }
+    private val _escuchandoCargador = MutableStateFlow(false)
+    val escuchandoCargador = _escuchandoCargador.asStateFlow()
+    fun cambiarEscuchaCargador(valor: Boolean) { _escuchandoCargador.value = valor }
+    fun alCambiarCargador(conectado: Boolean) {
+        if (!_escuchandoCargador.value) return
+        viewModelScope.launch {
+            registrarYEmitir("Cargador", if (conectado) "Conectado" else "Desconectado", Origen.CARGADOR)
         }
     }
     fun noSePudoMostrar() {
-        _mensaje.value = "Sin permiso: el aviso se guardó en el historial, pero no se mostró"
+        _mensaje.value = "Sin permiso: el aviso se guardÃ³ en el historial, pero no se mostrÃ³"
     }
 }
